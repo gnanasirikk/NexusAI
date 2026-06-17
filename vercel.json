@@ -1,0 +1,12 @@
+{
+  "projects": [
+    {
+      "name": "nexusai-frontend",
+      "root": "frontend"
+    },
+    {
+      "name": "nexusai-backend", 
+      "root": "backend"
+    }
+  ]
+}
