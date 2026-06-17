@@ -1,0 +1,44 @@
+import React from 'react'
+import { Routes, Route } from 'react-router-dom'
+import { SignIn, SignUp, SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react'
+import LandingPage from './pages/LandingPage'
+import Dashboard from './pages/Dashboard'
+import WriteArticle from './pages/WriteArticle'
+import BlogTitles from './pages/BlogTitles'
+import GenerateImages from './pages/GenerateImages'
+import RemoveBackground from './pages/RemoveBackground'
+import RemoveObject from './pages/RemoveObject'
+import ReviewResume from './pages/ReviewResume'
+import Community from './pages/Community'
+import Pricing from './pages/Pricing'
+import Layout from './components/Layout'
+
+function ProtectedRoute({ children }) {
+  return (
+    <>
+      <SignedIn>{children}</SignedIn>
+      <SignedOut><RedirectToSignIn /></SignedOut>
+    </>
+  )
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/sign-in/*" element={<SignIn routing="path" path="/sign-in" />} />
+      <Route path="/sign-up/*" element={<SignUp routing="path" path="/sign-up" />} />
+      <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/write-article" element={<WriteArticle />} />
+        <Route path="/blog-titles" element={<BlogTitles />} />
+        <Route path="/generate-images" element={<GenerateImages />} />
+        <Route path="/remove-background" element={<RemoveBackground />} />
+        <Route path="/remove-object" element={<RemoveObject />} />
+        <Route path="/review-resume" element={<ReviewResume />} />
+        <Route path="/community" element={<Community />} />
+        <Route path="/pricing" element={<Pricing />} />
+      </Route>
+    </Routes>
+  )
+}

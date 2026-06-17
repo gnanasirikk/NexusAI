@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String?
+  credits   Int      @default(10)
+  plan      String   @default("free")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  creations      Creation[]
+  communityLikes CommunityLike[]
+  payments       Payment[]
+}
+
+model Creation {
+  id         String   @id @default(cuid())
+  userId     String
+  type       String
+  prompt     String
+  resultUrl  String?
+  resultText String?
+  style      String?
+  isPublic   Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  user           User            @relation(fields: [userId], references: [id])
+  communityLikes CommunityLike[]
+}
+
+model CommunityLike {
+  id         String   @id @default(cuid())
+  userId     String
+  creationId String
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id])
+  creation Creation @relation(fields: [creationId], references: [id])
+
+  @@unique([userId, creationId])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  userId          String
+  razorpayOrderId String
+  amount          Int
+  status          String   @default("pending")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
