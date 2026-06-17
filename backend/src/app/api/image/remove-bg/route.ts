@@ -1,9 +1,9 @@
+export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkAndDeductCredit } from '@/lib/credits'
 import { v2 as cloudinary } from 'cloudinary'
-export const dynamic = 'force-dynamic'
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,

@@ -1,7 +1,7 @@
+export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextResponse } from 'next/server'
 import Razorpay from 'razorpay'
-export const dynamic = 'force-dynamic'
 
 
 const razorpay = new Razorpay({

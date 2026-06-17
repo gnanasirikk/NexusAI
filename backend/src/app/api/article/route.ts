@@ -1,9 +1,9 @@
+export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkAndDeductCredit } from '@/lib/credits'
 import Groq from 'groq-sdk'
-export const dynamic = 'force-dynamic'
 
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
