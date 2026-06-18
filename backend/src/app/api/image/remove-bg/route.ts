@@ -1,18 +1,12 @@
 export const dynamic = 'force-dynamic'
+
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkAndDeductCredit } from '@/lib/credits'
 import { v2 as cloudinary } from 'cloudinary'
 
-
-
 export async function POST(req: NextRequest) {
-  cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-})
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -23,19 +17,21 @@ export async function POST(req: NextRequest) {
   const credit = await checkAndDeductCredit(userId)
   if (!credit.success) return NextResponse.json({ error: credit.message }, { status: 402 })
 
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  })
+
   try {
     const buffer = Buffer.from(await file.arrayBuffer())
-
-    // Send to remove.bg
     const rbFormData = new FormData()
     rbFormData.append('image_file', new Blob([buffer], { type: file.type }), file.name)
     rbFormData.append('size', 'auto')
 
     const rbResponse = await fetch('https://api.remove.bg/v1.0/removebg', {
       method: 'POST',
-      headers: {
-        'X-Api-Key': process.env.REMOVEBG_API_KEY!,
-      },
+      headers: { 'X-Api-Key': process.env.REMOVEBG_API_KEY! },
       body: rbFormData,
     })
 
@@ -55,12 +51,7 @@ export async function POST(req: NextRequest) {
 
     const user = await prisma.user.findUnique({ where: { clerkId: userId } })
     await prisma.creation.create({
-      data: {
-        userId: user!.id,
-        type: 'remove-bg',
-        prompt: 'Background removal',
-        resultUrl: uploaded.secure_url,
-      },
+      data: { userId: user!.id, type: 'remove-bg', prompt: 'Background removal', resultUrl: uploaded.secure_url },
     })
 
     return NextResponse.json({ imageUrl: uploaded.secure_url })

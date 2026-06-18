@@ -1,9 +1,9 @@
 export const dynamic = 'force-dynamic'
+
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkAndDeductCredit } from '@/lib/credits'
-
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
@@ -17,7 +17,10 @@ export async function POST(req: NextRequest) {
 
   const response = await fetch('https://api.cohere.com/v2/chat', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${process.env.COHERE_API_KEY}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${process.env.COHERE_API_KEY}`,
+    },
     body: JSON.stringify({
       model: 'command-a-03-2025',
       messages: [
@@ -39,17 +42,16 @@ export async function POST(req: NextRequest) {
   })
 
   const data = await response.json()
-//   console.log('Cohere response:', JSON.stringify(data, null, 2)) 
   const content = data.message?.content?.[0]?.text || '{}'
-//   console.log('Content:', content)
 
   let review
-try {
-  const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
-  review = JSON.parse(cleaned)
-} catch {
-  review = { error: 'Could not parse review', raw: content }
-}
+  try {
+    const cleaned = content.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim()
+    review = JSON.parse(cleaned)
+  } catch {
+    review = { error: 'Could not parse review', raw: content }
+  }
+
   const user = await prisma.user.findUnique({ where: { clerkId: userId } })
   await prisma.creation.create({
     data: { userId: user!.id, type: 'resume', prompt: 'Resume Review', resultText: JSON.stringify(review) },

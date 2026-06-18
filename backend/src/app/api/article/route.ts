@@ -7,8 +7,6 @@ import { checkAndDeductCredit } from '@/lib/credits'
 import Groq from 'groq-sdk'
 
 export async function POST(req: NextRequest) {
-  const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
-
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
@@ -18,6 +16,7 @@ export async function POST(req: NextRequest) {
   const credit = await checkAndDeductCredit(userId)
   if (!credit.success) return NextResponse.json({ error: credit.message }, { status: 402 })
 
+  const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
   const wordCount = length === 'short' ? '300-500' : length === 'long' ? '1000-1500' : '500-800'
 
   const completion = await groq.chat.completions.create({
