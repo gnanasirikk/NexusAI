@@ -13,6 +13,14 @@ import Community from './pages/Community'
 import Pricing from './pages/Pricing'
 import Layout from './components/Layout'
 
+const authPageStyle = {
+  minHeight: '100vh',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  background: '#0f0f14'
+}
+
 function ProtectedRoute({ children }) {
   return (
     <>
@@ -26,8 +34,16 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
-      <Route path="/sign-in/*" element={<SignIn routing="path" path="/sign-in" />} />
-      <Route path="/sign-up/*" element={<SignUp routing="path" path="/sign-up" />} />
+      <Route path="/sign-in/*" element={
+        <div style={authPageStyle}>
+          <SignIn routing="path" path="/sign-in" />
+        </div>
+      } />
+      <Route path="/sign-up/*" element={
+        <div style={authPageStyle}>
+          <SignUp routing="path" path="/sign-up" />
+        </div>
+      } />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/write-article" element={<WriteArticle />} />

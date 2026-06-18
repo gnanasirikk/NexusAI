@@ -726,3 +726,21 @@ textarea { resize: vertical; min-height: 100px; }
   .sidebar { display: none; }
   .main-content { padding: 24px 20px; }
 }
+
+
+.cl-rootBox {
+  margin: 0 auto;
+}
+
+.cl-card {
+  margin: 0 auto;
+}
+
+/* Center Clerk auth pages */
+.clerk-auth-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
