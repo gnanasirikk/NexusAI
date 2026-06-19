@@ -59,7 +59,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="landing-footer">© 2025 NexusAI — Built with ✦ and AI</footer>
+      <footer className="landing-footer">© 2025 NexusAI - Built with ✦ and AI.</footer>
     </div>
   )
 }
