@@ -5,7 +5,6 @@ import type { NextRequest } from 'next/server'
 const isPublicRoute = createRouteMatcher(['/api/community(.*)'])
 
 export default clerkMiddleware(async (auth, request: NextRequest) => {
-  // Handle CORS preflight
   if (request.method === 'OPTIONS') {
     return new NextResponse(null, {
       status: 204,
@@ -15,10 +14,6 @@ export default clerkMiddleware(async (auth, request: NextRequest) => {
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
       },
     })
-  }
-
-  if (!isPublicRoute(request)) {
-    await auth()
   }
 
   const response = NextResponse.next()
