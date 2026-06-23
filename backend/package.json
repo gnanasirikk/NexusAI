@@ -14,7 +14,7 @@
     "@clerk/nextjs": "^5.0.0",
     "@prisma/client": "^5.0.0",
     "prisma": "^5.0.0",
-    "groq-sdk": "^0.3.0",
+    "groq-sdk": "^0.7.0",
     "cloudinary": "^2.0.0",
     "razorpay": "^2.9.0",
     "cohere-ai": "^7.0.0"
