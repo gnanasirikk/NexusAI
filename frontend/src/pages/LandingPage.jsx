@@ -17,7 +17,9 @@ export default function LandingPage() {
   return (
     <div className="landing">
       <nav className="landing-nav">
-        <div className="landing-logo"><span>✦</span> NexusAI</div>
+        <div className="landing-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+          <span>✦</span> NexusAI
+        </div>
         <div className="landing-nav-actions">
           <SignedOut>
             <button className="btn-ghost" onClick={() => navigate('/sign-in')}>Sign In</button>

@@ -37,10 +37,12 @@ export default function Layout() {
   return (
     <div className="layout">
       <aside className="sidebar">
-        <div className="sidebar-logo">
-          <span className="logo-icon">✦</span>
-          <span className="logo-text">NexusAI</span>
-        </div>
+        <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+  <span className="logo-icon">✦</span>
+  <span className="logo-text">NexusAI</span>
+</div>
+
+    
 
         <div className="sidebar-user">
           <UserButton />

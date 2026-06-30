@@ -161,41 +161,47 @@ body {
 .upgrade-btn:hover { opacity: 0.9; transform: translateY(-1px); }
 
 /* Theme toggle */
+
+.theme-toggle-btn {
+  width: 36px;
+  height: 20px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  position: relative;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.theme-toggle-btn.dark {
+  background: #6366f1;
+}
+
+.theme-toggle-knob {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  transition: transform 0.2s;
+}
+
+.theme-toggle-btn.dark .theme-toggle-knob {
+  transform: translateX(16px);
+}
+
 .theme-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 12px;
-  background: var(--bg);
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  gap: 8px;
   cursor: pointer;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
+  padding: 8px 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
 }
-.theme-toggle:hover { border-color: var(--primary); color: var(--primary); }
-.theme-toggle-btn {
-  width: 32px;
-  height: 18px;
-  background: var(--border);
-  border-radius: 99px;
-  position: relative;
-  transition: background 0.2s;
-}
-.theme-toggle-btn.dark { background: var(--primary); }
-.theme-toggle-knob {
-  position: absolute;
-  width: 12px;
-  height: 12px;
-  background: white;
-  border-radius: 50%;
-  top: 3px;
-  left: 3px;
-  transition: transform 0.2s;
-}
-.theme-toggle-btn.dark .theme-toggle-knob { transform: translateX(14px); }
-
 /* ===== MAIN CONTENT ===== */
 .main-content {
   flex: 1;

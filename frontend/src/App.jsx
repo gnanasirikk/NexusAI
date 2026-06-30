@@ -1,6 +1,7 @@
 import React from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { SignIn, SignUp, SignedIn, SignedOut, RedirectToSignIn } from '@clerk/clerk-react'
+import { dark } from '@clerk/themes'
 import LandingPage from './pages/LandingPage'
 import Dashboard from './pages/Dashboard'
 import WriteArticle from './pages/WriteArticle'
@@ -21,6 +22,17 @@ const authPageStyle = {
   background: '#0f0f14'
 }
 
+const clerkAppearance = {
+  baseTheme: dark,
+  variables: {
+    colorPrimary: '#6366f1',
+    colorBackground: '#1a1a24',
+    colorText: '#f1f1f6',
+    colorInputBackground: '#23232f',
+    colorInputText: '#f1f1f6',
+  },
+}
+
 function ProtectedRoute({ children }) {
   return (
     <>
@@ -36,12 +48,12 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/sign-in/*" element={
         <div style={authPageStyle}>
-          <SignIn routing="path" path="/sign-in" />
+          <SignIn routing="path" path="/sign-in" appearance={clerkAppearance} />
         </div>
       } />
       <Route path="/sign-up/*" element={
         <div style={authPageStyle}>
-          <SignUp routing="path" path="/sign-up" />
+          <SignUp routing="path" path="/sign-up" appearance={clerkAppearance} />
         </div>
       } />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
