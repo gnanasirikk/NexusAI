@@ -13,6 +13,7 @@ import ReviewResume from './pages/ReviewResume'
 import Community from './pages/Community'
 import Pricing from './pages/Pricing'
 import Layout from './components/Layout'
+import Billing from './pages/Billing'
 
 const authPageStyle = {
   minHeight: '100vh',
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/review-resume" element={<ReviewResume />} />
         <Route path="/community" element={<Community />} />
         <Route path="/pricing" element={<Pricing />} />
+        <Route path="/billing" element={<Billing />} />
       </Route>
     </Routes>
   )

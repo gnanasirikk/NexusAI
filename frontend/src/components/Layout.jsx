@@ -13,6 +13,7 @@ const navItems = [
   { path: '/remove-object', icon: Scissors, label: 'Remove Object' },
   { path: '/review-resume', icon: FileText, label: 'Review Resume' },
   { path: '/community', icon: Users, label: 'Community' },
+  { path: '/billing', icon: CreditCard, label: 'Billing' },
 ]
 
 export default function Layout() {
