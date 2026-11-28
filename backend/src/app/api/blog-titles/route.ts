@@ -31,7 +31,11 @@ export async function POST(req: NextRequest) {
   })
 
   const data = await response.json()
-  const content = data.choices[0]?.message?.content || '[]'
+  if (!response.ok) {
+    console.error('Mistral error:', data)
+    return NextResponse.json({ error: 'Title generation failed' }, { status: 502 })
+  }
+  const content = data.choices?.[0]?.message?.content || '[]'
 
   let titles = []
   try {

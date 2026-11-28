@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import { UserButton, useUser } from '@clerk/clerk-react'
-import { LayoutDashboard, PenLine, Hash, ImagePlus, Eraser, Scissors, FileText, Users, Zap, Sun, Moon } from 'lucide-react'
+import { LayoutDashboard, PenLine, Hash, ImagePlus, Eraser, Scissors, FileText, Users, Zap, Sun, Moon, CreditCard } from 'lucide-react'
 import api from '../lib/axios'
 
 const navItems = [
