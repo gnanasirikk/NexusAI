@@ -76,13 +76,6 @@ Failed AI requests are automatically refunded, so users are never charged for er
 
 ---
 
-## 🌐 Live Demo
-
-- App: https://nexus-ai-qm55.vercel.app
-- API: https://nexus-ai-mjnx-ebon.vercel.app
-
----
-
 ## ⚙️ Run Locally
 
 ```bash
