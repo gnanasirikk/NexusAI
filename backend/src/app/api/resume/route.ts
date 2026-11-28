@@ -3,14 +3,54 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
+import { extractText, getDocumentProxy } from 'unpdf'
+import mammoth from 'mammoth'
+
+export const maxDuration = 60
+
+// Read the text out of an uploaded resume (PDF, DOCX or TXT)
+async function readResumeFile(file: File): Promise<string> {
+  const name = file.name.toLowerCase()
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+    const pdf = await getDocumentProxy(bytes)
+    const { text } = await extractText(pdf, { mergePages: true })
+    return text as string
+  }
+  if (name.endsWith('.docx')) {
+    const { value } = await mammoth.extractRawText({ buffer: Buffer.from(bytes) })
+    return value
+  }
+  if (name.endsWith('.txt') || file.type.startsWith('text/')) {
+    return new TextDecoder().decode(bytes)
+  }
+  throw new Error('Unsupported file type. Please upload a PDF, DOCX or TXT file.')
+}
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
   if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const { resumeText } = await req.json()
-  if (!resumeText) return NextResponse.json({ error: 'Resume text is required' }, { status: 400 })
+  let resumeText = ''
+  try {
+    if ((req.headers.get('content-type') || '').includes('multipart/form-data')) {
+      const form = await req.formData()
+      const file = form.get('resume') as File | null
+      if (!file) return NextResponse.json({ error: 'Please upload your resume file' }, { status: 400 })
+      if (file.size > 5 * 1024 * 1024) return NextResponse.json({ error: 'File is too large (max 5 MB)' }, { status: 400 })
+      resumeText = await readResumeFile(file)
+    } else {
+      resumeText = (await req.json()).resumeText || ''
+    }
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || 'Could not read the resume file' }, { status: 400 })
+  }
+  resumeText = resumeText.replace(/\s+\n/g, '\n').trim()
+  if (resumeText.length < 50) {
+    return NextResponse.json({ error: 'Could not find enough text in this file. If it is a scanned PDF (an image), please upload a text-based PDF or DOCX.' }, { status: 400 })
+  }
+  resumeText = resumeText.slice(0, 20000)
 
   const credit = await checkAndDeductCredit(userId)
   if (!credit.success) return NextResponse.json({ error: credit.message }, { status: 402 })
@@ -42,6 +82,11 @@ export async function POST(req: NextRequest) {
   })
 
   const data = await response.json()
+  if (!response.ok) {
+    console.error('Cohere error:', response.status, data)
+    await refundCredit(userId)
+    return NextResponse.json({ error: `Resume review failed (Cohere ${response.status}: ${data?.message || 'error'})` }, { status: 502 })
+  }
   const content = data.message?.content?.[0]?.text || '{}'
 
   let review

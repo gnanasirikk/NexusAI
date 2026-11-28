@@ -1,20 +1,33 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import api from '../lib/axios'
 import toast from 'react-hot-toast'
-import { FileText } from 'lucide-react'
+import { FileText, Upload } from 'lucide-react'
 
 // const API = import.meta.env.VITE_API_URL
 
 export default function ReviewResume() {
-  const [resumeText, setResumeText] = useState('')
+  const [file, setFile] = useState(null)
+  const inputRef = useRef()
+
+  function onFileChange(e) {
+    const f = e.target.files[0]
+    if (!f) return
+    const ok = /\.(pdf|docx|txt)$/i.test(f.name)
+    if (!ok) return toast.error('Please upload a PDF, DOCX or TXT file')
+    if (f.size > 5 * 1024 * 1024) return toast.error('File is too large (max 5 MB)')
+    setFile(f)
+    setReview(null)
+  }
   const [review, setReview] = useState(null)
   const [loading, setLoading] = useState(false)
 
   async function reviewResume() {
-    if (!resumeText.trim()) return toast.error('Please paste your resume text')
+    if (!file) return toast.error('Please upload your resume')
     setLoading(true)
+    const formData = new FormData()
+    formData.append('resume', file)
     try {
-      const res = await api.post(`/api/resume`, { resumeText })
+      const res = await api.post(`/api/resume`, formData)
       setReview(res.data.review)
       toast.success('Resume reviewed! (1 credit used)')
     } catch (e) {
@@ -27,16 +40,20 @@ export default function ReviewResume() {
     <div>
       <div className="page-header">
         <h1 className="page-title">✦ Review Resume</h1>
-        <p className="page-subtitle">Paste your resume and get an ATS score with actionable feedback.</p>
+        <p className="page-subtitle">Upload your resume (PDF, DOCX or TXT) and get an ATS score with actionable feedback.</p>
       </div>
       <div className="two-col">
         <div className="card">
-          <div className="card-title">Paste Your Resume</div>
-          <div className="form-group">
-            <label className="form-label">Resume Text</label>
-            <textarea placeholder="Paste your full resume text here..." value={resumeText} onChange={e => setResumeText(e.target.value)} rows={12} />
+          <div className="card-title">Upload Your Resume</div>
+          <div className="file-upload-area" onClick={() => inputRef.current.click()}>
+            <Upload size={32} style={{color:'var(--muted)',margin:'0 auto'}}/>
+            {file
+              ? <p><strong>{file.name}</strong> ({Math.round(file.size / 1024)} KB) — click to change</p>
+              : <p>Click to upload PDF, DOCX or TXT (max 5 MB)</p>
+            }
           </div>
-          <button className="btn btn-primary" onClick={reviewResume} disabled={loading}>
+          <input ref={inputRef} type="file" accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" style={{display:'none'}} onChange={onFileChange} />
+          <button className="btn btn-primary" style={{marginTop:'16px'}} onClick={reviewResume} disabled={loading}>
             {loading ? <><div className="spinner" /> Analyzing...</> : '✦ Review Resume'}
           </button>
         </div>
@@ -71,7 +88,7 @@ export default function ReviewResume() {
               </div>
             </div>
           ) : (
-            <div className="result-placeholder"><FileText size={40} /><p>Paste your resume and click "Review Resume" to see your ATS score</p></div>
+            <div className="result-placeholder"><FileText size={40} /><p>Upload your resume and click "Review Resume" to see your ATS score</p></div>
           )}
         </div>
       </div>

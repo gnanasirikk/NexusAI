@@ -29,7 +29,7 @@ export default function RemoveObject() {
     try {
       const res = await api.post(`/api/image/remove-object`, formData)
       setResultUrl(res.data.imageUrl)
-      toast.success('Object removed! (1 credit used)')
+      toast.success(`Removed: ${res.data.detectedAs || objectDesc} (1 credit used)`)
     } catch (e) {
       toast.error(e.response?.data?.error || 'Processing failed')
     }
@@ -54,7 +54,7 @@ export default function RemoveObject() {
           <input ref={inputRef} type="file" accept="image/*" style={{display:'none'}} onChange={onFileChange} />
           <div className="form-group">
             <label className="form-label">What to remove?</label>
-            <input type="text" placeholder="e.g. the red car in the background" value={objectDesc} onChange={e => setObjectDesc(e.target.value)} />
+            <input type="text" placeholder="e.g. glasses, the red car, people in the background" value={objectDesc} onChange={e => setObjectDesc(e.target.value)} />
           </div>
           <button className="btn btn-primary" onClick={removeObject} disabled={loading}>
             {loading ? <><div className="spinner" /> Processing...</> : '✦ Remove Object'}
