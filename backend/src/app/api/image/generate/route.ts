@@ -25,13 +25,16 @@ export async function POST(req: NextRequest) {
   })
 
   try {
-    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${prompt}, ${style} style`)}?width=512&height=512&nologo=true&seed=${Date.now()}`
+    const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${prompt}, ${style} style`)}?width=512&height=512&nologo=true&seed=${Math.floor(Math.random() * 2147483647)}`
     const response = await fetch(imageUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (NexusAI)' } })
     const contentType = response.headers.get('content-type') || ''
     if (!response.ok || !contentType.startsWith('image')) {
       const detail = (await response.text()).slice(0, 200)
       console.error('Pollinations error:', response.status, detail)
       await refundCredit(userId)
+      if (response.status === 402 || response.status === 429) {
+        return NextResponse.json({ error: 'Image service is busy (free limit: 1 image per 45 seconds). Please try again in a minute.' }, { status: 429 })
+      }
       return NextResponse.json({ error: `Image generation failed (Pollinations ${response.status}: ${detail})` }, { status: 502 })
     }
     const imageBuffer = await response.arrayBuffer()

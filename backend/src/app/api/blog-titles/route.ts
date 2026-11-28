@@ -4,6 +4,7 @@ import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
+import Groq from 'groq-sdk'
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
@@ -15,29 +16,24 @@ export async function POST(req: NextRequest) {
   const credit = await checkAndDeductCredit(userId)
   if (!credit.success) return NextResponse.json({ error: credit.message }, { status: 402 })
 
-  const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: 'mistral-small-latest',
+  // Mistral's API now requires a paid subscription (402), so titles use Groq like Write Article
+  let content = '[]'
+  try {
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
+    const completion = await groq.chat.completions.create({
+      model: 'openai/gpt-oss-120b',
       messages: [
         { role: 'system', content: 'You are a creative blog title generator. Return exactly 10 catchy, SEO-friendly blog titles as a JSON array of strings. Return only the JSON array, nothing else.' },
         { role: 'user', content: `Generate 10 blog titles for the topic: ${topic}` },
       ],
-    }),
-  })
-
-  const data = await response.json()
-  if (!response.ok) {
-    console.error('Mistral error:', response.status, data)
+      max_tokens: 3000,
+    })
+    content = completion.choices[0]?.message?.content || '[]'
+  } catch (error: any) {
+    console.error('Blog titles error:', error?.status, error?.message)
     await refundCredit(userId)
-    const reason = data?.message || data?.detail || data?.error || `HTTP ${response.status}`
-    return NextResponse.json({ error: `Title generation failed (Mistral ${response.status}: ${typeof reason === 'string' ? reason : JSON.stringify(reason)})` }, { status: 502 })
+    return NextResponse.json({ error: `Title generation failed (${error?.status || ''} ${error?.message || ''})`.trim() }, { status: 502 })
   }
-  const content = data.choices?.[0]?.message?.content || '[]'
 
   let titles = []
   try {
