@@ -64,9 +64,10 @@ export async function POST(req: NextRequest) {
 
     const objectName = await toObjectName(objectToRemove)
 
-    // multiple_true removes every copy (e.g. both lenses / several people), remove-shadow cleans leftovers
+    // multiple_true removes every copy (e.g. several people). No remove-shadow: it repaints too much
+    // of the photo (on faces it changed the whole person), so we keep the edit tight to the object.
     const resultUrl = cloudinary.url(uploaded.public_id, {
-      effect: `gen_remove:prompt_${objectName};multiple_true;remove-shadow_true`,
+      effect: `gen_remove:prompt_${objectName};multiple_true`,
       format: 'png',
       secure: true,
     })

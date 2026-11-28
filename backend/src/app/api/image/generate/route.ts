@@ -18,7 +18,7 @@ async function generateWithCloudflare(fullPrompt: string): Promise<string> {
     {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt: fullPrompt, steps: 6, seed: Math.floor(Math.random() * 2147483647) }),
+      body: JSON.stringify({ prompt: fullPrompt, steps: 6 }),
     }
   )
   const data = await res.json().catch(() => null)
