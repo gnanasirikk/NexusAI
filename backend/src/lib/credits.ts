@@ -7,3 +7,8 @@ export async function checkAndDeductCredit(clerkId: string) {
   await prisma.user.update({ where: { clerkId }, data: { credits: { decrement: 1 } } })
   return { success: true }
 }
+
+// Give the credit back when the AI call fails, so users aren't charged for errors
+export async function refundCredit(clerkId: string) {
+  await prisma.user.update({ where: { clerkId }, data: { credits: { increment: 1 } } }).catch(() => {})
+}

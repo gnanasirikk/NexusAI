@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
 import { v2 as cloudinary } from 'cloudinary'
 
 export async function POST(req: NextRequest) {
@@ -38,7 +38,8 @@ export async function POST(req: NextRequest) {
     if (!rbResponse.ok) {
       const err = await rbResponse.json()
       console.error('remove.bg error:', err)
-      return NextResponse.json({ error: 'Background removal failed' }, { status: 500 })
+      await refundCredit(userId)
+      return NextResponse.json({ error: `Background removal failed (remove.bg ${rbResponse.status}: ${err?.errors?.[0]?.title || 'error'})` }, { status: 502 })
     }
 
     const resultBuffer = await rbResponse.arrayBuffer()
@@ -57,6 +58,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ imageUrl: uploaded.secure_url })
   } catch (error) {
     console.error('Remove BG error:', error)
+    await refundCredit(userId)
     return NextResponse.json({ error: 'Background removal failed' }, { status: 500 })
   }
 }

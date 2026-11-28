@@ -3,8 +3,10 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
 import { v2 as cloudinary } from 'cloudinary'
+
+export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
@@ -24,7 +26,14 @@ export async function POST(req: NextRequest) {
 
   try {
     const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(`${prompt}, ${style} style`)}?width=512&height=512&nologo=true&seed=${Date.now()}`
-    const response = await fetch(imageUrl)
+    const response = await fetch(imageUrl, { headers: { 'User-Agent': 'Mozilla/5.0 (NexusAI)' } })
+    const contentType = response.headers.get('content-type') || ''
+    if (!response.ok || !contentType.startsWith('image')) {
+      const detail = (await response.text()).slice(0, 200)
+      console.error('Pollinations error:', response.status, detail)
+      await refundCredit(userId)
+      return NextResponse.json({ error: `Image generation failed (Pollinations ${response.status}: ${detail})` }, { status: 502 })
+    }
     const imageBuffer = await response.arrayBuffer()
     const base64Image = Buffer.from(imageBuffer).toString('base64')
 
@@ -41,6 +50,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ imageUrl: uploaded.secure_url, creationId: creation.id })
   } catch (error) {
     console.error('Image generation error:', error)
-    return NextResponse.json({ error: 'Image generation failed' }, { status: 500 })
+    await refundCredit(userId)
+    return NextResponse.json({ error: `Image generation failed (${(error as any)?.message || 'unknown error'})` }, { status: 500 })
   }
 }

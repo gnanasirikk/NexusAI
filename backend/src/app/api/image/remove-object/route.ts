@@ -3,8 +3,10 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
 import { v2 as cloudinary } from 'cloudinary'
+
+export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
@@ -41,6 +43,22 @@ export async function POST(req: NextRequest) {
       format: 'png',
     })
 
+    // Cloudinary generates this image on first request and answers 423 until it's ready
+    let ready = false
+    for (let i = 0; i < 20 && !ready; i++) {
+      const check = await fetch(resultUrl)
+      if (check.ok) ready = true
+      else if (check.status === 423) await new Promise(r => setTimeout(r, 2500))
+      else {
+        console.error('Cloudinary gen_remove error:', check.status, check.headers.get('x-cld-error'))
+        break
+      }
+    }
+    if (!ready) {
+      await refundCredit(userId)
+      return NextResponse.json({ error: 'Object removal is taking too long or failed. Please try again.' }, { status: 504 })
+    }
+
     const user = await prisma.user.findUnique({ where: { clerkId: userId } })
     await prisma.creation.create({
       data: { userId: user!.id, type: 'remove-object', prompt: `Remove: ${objectToRemove}`, resultUrl },
@@ -49,6 +67,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ imageUrl: resultUrl })
   } catch (error) {
     console.error('Remove object error:', error)
+    await refundCredit(userId)
     return NextResponse.json({ error: 'Object removal failed' }, { status: 500 })
   }
 }

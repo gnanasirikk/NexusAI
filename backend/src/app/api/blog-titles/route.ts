@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
 
 export async function POST(req: NextRequest) {
   const { userId } = await auth()
@@ -32,8 +32,10 @@ export async function POST(req: NextRequest) {
 
   const data = await response.json()
   if (!response.ok) {
-    console.error('Mistral error:', data)
-    return NextResponse.json({ error: 'Title generation failed' }, { status: 502 })
+    console.error('Mistral error:', response.status, data)
+    await refundCredit(userId)
+    const reason = data?.message || data?.detail || data?.error || `HTTP ${response.status}`
+    return NextResponse.json({ error: `Title generation failed (Mistral ${response.status}: ${typeof reason === 'string' ? reason : JSON.stringify(reason)})` }, { status: 502 })
   }
   const content = data.choices?.[0]?.message?.content || '[]'
 

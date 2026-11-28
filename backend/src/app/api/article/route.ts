@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { auth } from '@clerk/nextjs/server'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
-import { checkAndDeductCredit } from '@/lib/credits'
+import { checkAndDeductCredit, refundCredit } from '@/lib/credits'
 import Groq from 'groq-sdk'
 
 export async function POST(req: NextRequest) {
@@ -41,6 +41,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ article })
   } catch (error: any) {
     console.error('Article generation error:', error?.status, error?.message)
-    return NextResponse.json({ error: 'Article generation failed' }, { status: 500 })
+    await refundCredit(userId)
+    return NextResponse.json({ error: `Article generation failed (${error?.status || ''} ${error?.message || ''})`.trim() }, { status: 500 })
   }
 }
