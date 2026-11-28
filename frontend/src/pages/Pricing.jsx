@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import api from '../lib/axios'
 import toast from 'react-hot-toast'
 import { useUser } from '@clerk/clerk-react'
@@ -9,6 +9,11 @@ const RAZORPAY_KEY = import.meta.env.VITE_RAZORPAY_KEY_ID
 export default function Pricing() {
   const { user } = useUser()
   const [loading, setLoading] = useState(false)
+  const [plan, setPlan] = useState('free')
+
+  useEffect(() => {
+    api.get('/api/user').then(res => setPlan(res.data.plan)).catch(() => {})
+  }, [])
 
   async function handleUpgrade() {
     setLoading(true)
@@ -63,7 +68,7 @@ export default function Pricing() {
             <li>✓ Community access</li>
             <li>✓ Download images</li>
           </ul>
-          <button className="btn btn-outline" style={{width:'100%',justifyContent:'center'}} disabled>Current Plan</button>
+          <button className="btn btn-outline" style={{width:'100%',justifyContent:'center'}} disabled>{plan === 'free' ? 'Current Plan' : 'Free Plan'}</button>
         </div>
         <div className="pricing-card featured">
           <p style={{fontSize:'13px',color:'var(--primary)',marginBottom:'8px',fontWeight:'700'}}>PREMIUM</p>
@@ -77,7 +82,7 @@ export default function Pricing() {
             <li>✓ Download all images</li>
           </ul>
           <button className="btn btn-primary" onClick={handleUpgrade} disabled={loading}>
-            {loading ? <><div className="spinner" /> Processing...</> : '⚡ Upgrade Now'}
+            {loading ? <><div className="spinner" /> Processing...</> : plan === 'premium' ? '⚡ Buy 100 More Credits' : '⚡ Upgrade Now'}
           </button>
         </div>
       </div>

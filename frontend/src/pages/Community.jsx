@@ -15,9 +15,9 @@ export default function Community() {
     api.get('/api/community').then(res => {
       setImages(res.data.images)
       const l = {}
-      res.data.images.forEach(img => { l[img.id] = false })
+      res.data.images.forEach(img => { l[img.id] = !!img.likedByMe })
       setLiked(l)
-    })
+    }).catch(() => toast.error('Could not load community images'))
   }, [])
 
   async function toggleLike(id) {

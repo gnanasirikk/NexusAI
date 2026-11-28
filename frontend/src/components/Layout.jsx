@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react'
-import { Outlet, NavLink, useNavigate } from 'react-router-dom'
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { UserButton, useUser } from '@clerk/clerk-react'
-import { LayoutDashboard, PenLine, Hash, ImagePlus, Eraser, Scissors, FileText, Users, Zap, Sun, Moon, CreditCard } from 'lucide-react'
+import { LayoutDashboard, PenLine, Hash, ImagePlus, Eraser, Scissors, FileText, Users, Zap, Sun, Moon, CreditCard, Menu, X } from 'lucide-react'
 import api from '../lib/axios'
 
 const navItems = [
@@ -21,14 +21,18 @@ export default function Layout() {
   const [credits, setCredits] = useState(null)
   const [plan, setPlan] = useState('free')
   const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark')
+  const [menuOpen, setMenuOpen] = useState(false)
   const navigate = useNavigate()
+  const location = useLocation()
 
+  // Refresh credits whenever the page changes, so the sidebar stays accurate after using a tool
   useEffect(() => {
     api.get('/api/user').then(res => {
       setCredits(res.data.credits)
       setPlan(res.data.plan)
-    })
-  }, [])
+    }).catch(() => {})
+    setMenuOpen(false)
+  }, [location.pathname])
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light')
@@ -37,7 +41,15 @@ export default function Layout() {
 
   return (
     <div className="layout">
-      <aside className="sidebar">
+      <header className="mobile-topbar">
+        <button className="mobile-menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="Toggle menu">
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+        <span className="logo-text" onClick={() => navigate('/')}>✦ NexusAI</span>
+        <span className="mobile-credits">{credits ?? '...'} credits</span>
+      </header>
+      {menuOpen && <div className="sidebar-backdrop" onClick={() => setMenuOpen(false)} />}
+      <aside className={`sidebar ${menuOpen ? 'open' : ''}`}>
         <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
   <span className="logo-icon">✦</span>
   <span className="logo-text">NexusAI</span>

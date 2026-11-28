@@ -16,7 +16,7 @@ export default function Dashboard() {
   const [data, setData] = useState(null)
 
   useEffect(() => {
-    api.get(`/api/dashboard`).then(res => setData(res.data))
+    api.get(`/api/dashboard`).then(res => setData(res.data)).catch(() => setData({ credits: 0, totalCreations: 0, recentCreations: [], error: true }))
   }, [])
 
   if (!data) return <div className="page-header"><p style={{color:'var(--muted)'}}>Loading...</p></div>
